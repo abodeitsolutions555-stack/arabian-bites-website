@@ -1,0 +1,144 @@
+{
+  "Chicken Shawarma": [
+    [
+      "Chicken Shawarma with Salad",
+      100
+    ],
+    [
+      "Special Chicken Shawarma",
+      110
+    ],
+    [
+      "Triple Sauce Special Shawarma",
+      120
+    ],
+    [
+      "Fiery Chicken Shawarma",
+      120
+    ],
+    [
+      "Peri Peri Chicken Shawarma",
+      130
+    ],
+    [
+      "Cheesy Chicken Shawarma",
+      139
+    ],
+    [
+      "Tandoori Chicken Shawarma",
+      139
+    ],
+    [
+      "Nachos Loaded Shawarma",
+      149
+    ],
+    [
+      "Butter Chicken Shawarma",
+      149
+    ],
+    [
+      "Cashew Chicken Shawarma",
+      150
+    ]
+  ],
+  "Loaded Fries": [
+    [
+      "Chicken Loaded Fries",
+      171
+    ],
+    [
+      "Paneer Loaded Fries",
+      161
+    ],
+    [
+      "Nachos Loaded Fries",
+      161
+    ]
+  ],
+  "Veg Shawarma": [
+    [
+      "Paneer Shawarma",
+      150
+    ],
+    [
+      "Falafel Shawarma",
+      130
+    ]
+  ],
+  "Quick Bites": [
+    [
+      "French Fries",
+      90
+    ],
+    [
+      "Peri Peri Fries",
+      130
+    ],
+    [
+      "Cheesy Fries",
+      130
+    ],
+    [
+      "Classic Spicy Fries",
+      139
+    ],
+    [
+      "Triple Sauce Fries",
+      149
+    ],
+    [
+      "Nachos Masala Fries",
+      160
+    ]
+  ],
+  "Non-Veg Snacks": [
+    [
+      "Chicken Nuggets",
+      149
+    ],
+    [
+      "Chicken Popcorn",
+      149
+    ],
+    [
+      "Spicy Chicken Nuggets",
+      139
+    ]
+  ],
+  "Fried Chicken": [
+    [
+      "Crispy Chicken Boneless Strips (6 pcs)",
+      235
+    ],
+    [
+      "Crispy Chicken Boneless Strips (8 pcs)",
+      329
+    ],
+    [
+      "Crispy Chicken Popcorn (6 pcs)",
+      279
+    ]
+  ],
+  "Thick Shakes": [
+    [
+      "Strawberry Thick Shake",
+      179
+    ],
+    [
+      "Chocolate Thick Shake",
+      179
+    ],
+    [
+      "Blueberry Thick Shake",
+      179
+    ],
+    [
+      "Butterscotch Thick Shake",
+      179
+    ],
+    [
+      "Oreo Thick Shake",
+      179
+    ]
+  ]
+}
