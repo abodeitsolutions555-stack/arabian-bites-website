@@ -85,155 +85,177 @@ main{padding:12px}
 
 </main>
 
+
 <script>
 let menu = {};
 let cart = {};
 
 const money = n => '₹' + n;
 
-// Load menu from menu.json
 fetch('./menu.json')
-.then(response => {
-if (!response.ok) throw new Error('Menu file could not be loaded');
-return response.json();
-})
-.then(data => {
-menu = data;
-renderMenu();
-})
-.catch(error => {
-document.getElementById('menu').textContent =
-'Unable to load menu. Please refresh the page.';
-console.error(error);
-});
+  .then(response => {
+    if (!response.ok) throw new Error('Menu could not load');
+    return response.json();
+  })
+  .then(data => {
+    menu = data;
+    renderMenu();
+  })
+  .catch(error => {
+    document.getElementById('menu').textContent =
+      'Menu loading failed. Please refresh the page.';
+    console.error(error);
+  });
 
-// Display menu items
 function renderMenu() {
-const host = document.getElementById('menu');
+  const host = document.getElementById('menu');
 
-host.innerHTML = Object.entries(menu).map(([cat, items]) => `
-<section>
-<h2>${cat}</h2>
-<div class="grid">
-${items.map(([name, price]) => `
-<div class="item">
-<div>
-<strong>${name}</strong>
-<div class="price">${money(price)}</div>
-</div>
-<button class="add" type="button"
-data-name="${encodeURIComponent(name)}"
-data-price="${price}">Add +</button>
-</div>
-`).join('')}
-</div>
-</section>
-`).join('');
+  host.innerHTML = Object.entries(menu).map(([category, items]) => `
+    <section>
+      <h2>${category}</h2>
+      <div class="grid">
+        ${items.map(([name, price]) => `
+          <div class="item">
+            <div>
+              <strong>${name}</strong>
+              <div class="price">${money(price)}</div>
+            </div>
+            <button class="add" type="button"
+              data-name="${encodeURIComponent(name)}"
+              data-price="${price}">Add +</button>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `).join('');
+}
 
-// Handle Add buttons safely
-host.addEventListener('click', function(event) {
-const button = event.target.closest('.add');
-if (!button) return;
+document.getElementById('menu').addEventListener('click', function(event) {
+  const button = event.target.closest('.add');
+  if (!button) return;
 
-const name = decodeURIComponent(button.dataset.name);
-const price = Number(button.dataset.price);
-
-addItem(name, price);
+  const name = decodeURIComponent(button.dataset.name);
+  const price = Number(button.dataset.price);
+  addItem(name, price);
 });
-}
 
-// Add item to cart
 function addItem(name, price) {
-if (!cart[name]) {
-cart[name] = {price: price, qty: 0};
-}
-cart[name].qty++;
-renderCart();
+  if (!cart[name]) cart[name] = { price: price, qty: 0 };
+  cart[name].qty++;
+  renderCart();
 }
 
-// Display cart
-function renderCart() {
-let entries = Object.entries(cart).filter(([n, v]) => v.qty > 0);
-
-document.getElementById('cartitems').innerHTML = entries.length
-? entries.map(([n, v]) => `
-${n} × ${v.qty}
-<button onclick="changeQty(${JSON.stringify(n)},-1)">−</button>
-<button onclick="changeQty(${JSON.stringify(n)},1)">+</button>
-`).join('<br>')
-: 'Add items from the menu.';
-
-const total = entries.reduce((sum, [n, v]) =>
-sum + v.price * v.qty, 0);
-
-document.getElementById('total').textContent = money(total);
-}
-
-// Change quantity
 function changeQty(name, difference) {
-if (!cart[name]) return;
+  if (!cart[name]) return;
 
-cart[name].qty = Math.max(0, cart[name].qty + difference);
-renderCart();
+  cart[name].qty += difference;
+
+  if (cart[name].qty <= 0) {
+    delete cart[name];
+  }
+
+  renderCart();
 }
 
-// Send order to WhatsApp
+function renderCart() {
+  const entries = Object.entries(cart);
+  const host = document.getElementById('cartitems');
+
+  if (!entries.length) {
+    host.textContent = 'Add items from the menu.';
+  } else {
+    host.innerHTML = entries.map(([name, item]) => `
+      <div style="display:flex;align-items:center;gap:9px;margin:8px 0;flex-wrap:wrap">
+        <span>${name} × ${item.qty}</span>
+        <button type="button" class="qty-btn"
+          data-name="${encodeURIComponent(name)}" data-diff="-1">−</button>
+        <button type="button" class="qty-btn"
+          data-name="${encodeURIComponent(name)}" data-diff="1">+</button>
+      </div>
+    `).join('');
+  }
+
+  const total = entries.reduce(
+    (sum, [name, item]) => sum + item.price * item.qty, 0
+  );
+
+  document.getElementById('total').textContent = money(total);
+}
+
+document.getElementById('cartitems').addEventListener('click', function(event) {
+  const button = event.target.closest('.qty-btn');
+  if (!button) return;
+
+  const name = decodeURIComponent(button.dataset.name);
+  const difference = Number(button.dataset.diff);
+
+  changeQty(name, difference);
+});
+
 function placeOrder() {
-const name = document.getElementById('name').value.trim();
-const phone = document.getElementById('phone').value.trim();
-const address = document.getElementById('address').value.trim();
-const landmark = document.getElementById('landmark').value.trim();
-const pincode = document.getElementById('pincode').value.trim();
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const landmark = document.getElementById('landmark').value.trim();
+  const pincode = document.getElementById('pincode').value.trim();
 
-const items = Object.entries(cart).filter(([n, v]) => v.qty > 0);
+  const items = Object.entries(cart);
 
-if (!items.length) {
-alert('Please add at least one item.');
-return;
+  if (!items.length) {
+    alert('Please add at least one item.');
+    return;
+  }
+
+  if (!name || !phone || !address) {
+    alert('Please enter your name, mobile number and delivery address.');
+    return;
+  }
+
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    alert('Please enter a valid 10-digit mobile number.');
+    return;
+  }
+
+  const total = items.reduce(
+    (sum, [itemName, item]) => sum + item.price * item.qty, 0
+  );
+
+  if (total < 199) {
+    alert('Minimum order value is ₹199. Please add more items.');
+    return;
+  }
+
+  const payment = document.querySelector(
+    'input[name="payment"]:checked'
+  ).value;
+
+  const orderLines = items.map(
+    ([itemName, item]) =>
+      `${itemName} x ${item.qty} = ₹${item.price * item.qty}`
+  );
+
+  const message = [
+    'ARABIAN BITES - NEW ORDER',
+    `Name: ${name}`,
+    `Mobile: ${phone}`,
+    `Address: ${address}`,
+    `Landmark: ${landmark || 'Not provided'}`,
+    `PIN Code: ${pincode || 'Not provided'}`,
+    ...orderLines,
+    `Items total: ₹${total}`,
+    `Payment: ${payment}`,
+    'Delivery: Confirm with kitchen'
+  ].join('\n');
+
+  const whatsappURL =
+    'https://wa.me/918106061091?text=' + encodeURIComponent(message);
+
+  window.location.href = whatsappURL;
 }
 
-if (!name || !phone || !address) {
-alert('Please enter your name, mobile number and delivery address.');
-return;
-}
-
-if (!/^[6-9]\d{9}$/.test(phone)) {
-alert('Please enter a valid 10-digit mobile number.');
-return;
-}
-
-const total = items.reduce((sum, [n, v]) =>
-sum + v.price * v.qty, 0);
-
-if (total < 199) {
-alert('Minimum order value is ₹199.');
-return;
-}
-
-const payment = document.querySelector('input[name="payment"]:checked').value;
-
-const lines = items.map(([n, v]) =>
-`${n} x ${v.qty} = ₹${v.price * v.qty}`);
-
-const message = [
-'ARABIAN BITES - NEW ORDER',
-`Name: ${name}`,
-`Mobile: ${phone}`,
-`Address: ${address}`,
-`Landmark: ${landmark || 'Not provided'}`,
-`PIN Code: ${pincode || 'Not provided'}`,
-...lines,
-`Items total: ₹${total}`,
-`Payment: ${payment}`,
-'Delivery: Confirm with kitchen'
-].join('\n');
-
-const whatsappURL =
-'https://wa.me/918106061091?text=' + encodeURIComponent(message);
-
-window.open(whatsappURL, '_blank');
-}
+document.querySelector('.checkout').addEventListener('click', placeOrder);
 </script>
+
 
 </body>
 </html>
