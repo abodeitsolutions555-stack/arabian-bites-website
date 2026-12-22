@@ -7,92 +7,339 @@
 <title>Arabian Bites | Order Direct</title>
 
 <style>
-:root{--orange:#ed6b22;--red:#8f2418;--ink:#24201d;--cream:#fffaf2;--muted:#766e66}
+:root{
+  --orange:#ed6b22;
+  --red:#8f2418;
+  --ink:#24201d;
+  --muted:#766e66;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f7f3ed;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:linear-gradient(120deg,#651d17,#bd431d 60%,#ef812c);color:#fff;padding:28px 18px 24px;text-align:center}
-.logo{font-family:Georgia,serif;font-size:clamp(30px,7vw,48px);font-weight:800;letter-spacing:2px}
+body{
+  margin:0;
+  background:#f7f3ed;
+  color:var(--ink);
+  font:16px system-ui,-apple-system,Segoe UI,sans-serif;
+  padding-bottom:90px;
+}
+header{
+  background:linear-gradient(120deg,#651d17,#bd431d 60%,#ef812c);
+  color:white;
+  padding:28px 18px 24px;
+  text-align:center;
+}
+.logo{
+  font-family:Georgia,serif;
+  font-size:clamp(30px,7vw,48px);
+  font-weight:800;
+  letter-spacing:2px;
+}
 .tag{margin-top:6px;color:#ffe5c9}
 main{max-width:980px;margin:auto;padding:18px}
-.notice{background:#fff2df;border:1px solid #f1c99f;padding:12px 14px;border-radius:12px;margin-bottom:16px}
-h2{font-size:20px;margin:22px 0 10px;color:#8e2d1b;border-bottom:2px solid #efc6a3;padding-bottom:7px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}
-.item{background:white;border:1px solid #eee2d5;border-radius:13px;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 8px #4b28100a}
+.notice{
+  background:#fff2df;
+  border:1px solid #f1c99f;
+  padding:12px 14px;
+  border-radius:12px;
+  margin-bottom:16px;
+}
+h2{
+  font-size:20px;
+  margin:22px 0 10px;
+  color:var(--red);
+  border-bottom:2px solid #efc6a3;
+  padding-bottom:7px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(245px,1fr));
+  gap:10px;
+}
+.item{
+  background:white;
+  border:1px solid #eee2d5;
+  border-radius:13px;
+  padding:13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  box-shadow:0 2px 8px #4b28100a;
+}
 .item strong{font-size:15px}
-.price{white-space:nowrap;color:#c44d20;font-weight:800}
-.add{border:0;background:#8f2418;color:white;border-radius:20px;padding:7px 13px;font-weight:700;cursor:pointer}
-.add:hover{background:#bd431d}
-.cart{position:sticky;bottom:0;background:#fff;border:1px solid #e7d7c7;border-radius:16px;padding:14px;margin:22px 0;box-shadow:0 8px 30px #321b1620}
-.carthead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.price{color:#c44d20;font-weight:800}
+button{cursor:pointer;font:inherit}
+.add{
+  border:0;
+  background:var(--red);
+  color:white;
+  border-radius:20px;
+  padding:8px 14px;
+  font-weight:700;
+  white-space:nowrap;
+}
 .muted{color:var(--muted);font-size:13px}
-input,textarea,select{width:100%;padding:11px;border:1px solid #d9c9ba;border-radius:9px;font:inherit;background:#fff}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+
+#cartBar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:var(--red);
+  color:white;
+  border:0;
+  padding:16px 20px;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  z-index:100;
+  box-shadow:0 -4px 20px #0002;
+}
+#cartBar[hidden]{display:none}
+.bar-inner{
+  width:100%;
+  max-width:940px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.view{
+  background:white;
+  color:var(--red);
+  border-radius:20px;
+  padding:7px 14px;
+  font-weight:800;
+}
+#overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.48);
+  z-index:200;
+}
+#overlay[hidden]{display:none}
+.cart-panel{
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  max-width:650px;
+  max-height:85dvh;
+  overflow-y:auto;
+  background:white;
+  border-radius:22px 22px 0 0;
+  padding:18px;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
+}
+.cart-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:-18px;
+  background:white;
+  padding:10px 0;
+  z-index:2;
+  border-bottom:1px solid #eee;
+}
+.close{
+  background:#f3e6dc;
+  color:var(--red);
+  border:0;
+  border-radius:20px;
+  padding:8px 15px;
+  font-weight:700;
+}
+.cart-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #eee;
+}
+.qty{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.qty-btn{
+  background:#f3e6dc;
+  border:0;
+  border-radius:8px;
+  width:34px;
+  height:34px;
+  font-weight:800;
+  font-size:20px;
+}
+.fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:15px;
+}
 .fields .wide{grid-column:1/-1}
-.pay{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
-.pay label{display:flex;align-items:center;gap:6px}
+input,textarea{
+  width:100%;
+  padding:11px;
+  border:1px solid #d9c9ba;
+  border-radius:9px;
+  font:inherit;
+}
+.pay{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin:14px 0;
+}
+.pay label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
 .pay input{width:auto}
-.checkout{background:#16834b;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:800;width:100%;cursor:pointer;margin-top:8px}
-.paynow{background:#1769d2;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:800;width:100%;cursor:pointer;margin-top:8px}
-.cart button.qty-btn{margin:3px;padding:4px 10px;border:0;border-radius:6px;background:#f1e3d7;cursor:pointer}
+.checkout,.paynow{
+  width:100%;
+  border:0;
+  border-radius:10px;
+  padding:13px;
+  font-weight:800;
+  color:white;
+  margin-top:8px;
+}
+.checkout{background:#16834b}
+.paynow{background:#1769d2}
+#paymentHelp{
+  background:#fff7e8;
+  border:1px solid #edc99e;
+  border-radius:12px;
+  padding:14px;
+  margin-top:12px;
+}
+.total-line{
+  display:flex;
+  justify-content:space-between;
+  font-weight:800;
+  font-size:18px;
+  margin:15px 0;
+}
+body.cart-open{overflow:hidden}
 @media(max-width:560px){
-main{padding:12px}
-.fields{grid-template-columns:1fr}
-.fields .wide{grid-column:auto}
+  main{padding:12px}
+  .fields{grid-template-columns:1fr}
+  .fields .wide{grid-column:auto}
 }
 </style>
 </head>
 
 <body>
+
 <header>
-<div class="logo">ARABIAN BITES</div>
-<div class="tag">Freshly prepared • Big flavour • Direct ordering</div>
+  <div class="logo">ARABIAN BITES</div>
+  <div class="tag">Freshly prepared • Big flavour • Direct ordering</div>
 </header>
 
 <main>
-<div class="notice">
-<b>Home delivery available</b><br>
-<span class="muted">Free delivery within 1 km of our Ramanthapur kitchen. Delivery outside 1 km will be confirmed before order acceptance.</span>
-</div>
+  <div class="notice">
+    <b>Home delivery available</b><br>
+    <span class="muted">
+      Free delivery within 1 km of our Ramanthapur kitchen.
+      Delivery outside 1 km will be confirmed before order acceptance.
+    </span>
+  </div>
 
-<div id="menu">Loading menu...</div>
-
-<section class="cart">
-<div class="carthead">
-<b>Your cart</b>
-<b id="total">₹0</b>
-</div>
-
-<div id="cartitems" class="muted">Add items from the menu.</div>
-
-<div class="fields">
-<input id="name" placeholder="Your name">
-<input id="phone" placeholder="Mobile number" inputmode="tel">
-<textarea id="address" class="wide" placeholder="Full delivery address"></textarea>
-<input id="landmark" placeholder="Nearby landmark">
-<input id="pincode" placeholder="PIN code" inputmode="numeric">
-</div>
-
-<div class="pay">
-<label><input type="radio" name="payment" value="UPI" checked> UPI (PhonePe / Google Pay)</label>
-<label><input type="radio" name="payment" value="Cash on Delivery"> Cash on Delivery</label>
-</div>
-
-<p class="muted">UPI ID: 8106061091@axl. Payment must be verified manually by the kitchen. Delivery fee beyond 1 km will be confirmed by the kitchen.</p>
-
-<button id="payNow" class="paynow" type="button" onclick="payNow()">Pay Now with UPI</button>
-<button id="sendOrder" class="checkout" type="button" onclick="placeOrder()">I Have Paid – Send Order to WhatsApp</button>
-
-<div id="paymentHelp" style="display:none;background:#fff7e8;border:1px solid #edc99e;border-radius:12px;padding:16px;margin-top:12px">
-<h3 style="margin-top:0">Complete Your UPI Payment</h3>
-<p>UPI ID: <b>8106061091@axl</b></p>
-<p>Amount: <b id="upiAmount">₹0</b></p>
-<p class="muted">Open PhonePe, Google Pay or Paytm. Choose Pay to UPI ID and enter the UPI ID and amount shown above.</p>
-<button type="button" class="paynow" onclick="openUPIApp()">Try Open UPI App</button>
-<p class="muted">After payment, return here and send your order on WhatsApp. Payment must be verified by the kitchen.</p>
-</div>
-</section>
+  <div id="menu">Loading menu...</div>
 </main>
 
+<button id="cartBar" type="button" hidden>
+  <span class="bar-inner">
+    <span id="cartSummary">0 items • ₹0</span>
+    <span class="view">View Cart ↑</span>
+  </span>
+</button>
+
+<div id="overlay" hidden>
+  <section class="cart-panel" role="dialog"
+    aria-modal="true" aria-label="Your cart">
+
+    <div class="cart-header">
+      <strong style="font-size:22px;color:#8f2418">
+        Your Cart
+      </strong>
+      <button class="close" id="closeCart" type="button">
+        ✕ Close
+      </button>
+    </div>
+
+    <div id="cartitems"></div>
+
+    <div class="total-line">
+      <span>Items total</span>
+      <span id="total">₹0</span>
+    </div>
+
+    <h3>Delivery Details</h3>
+
+    <div class="fields">
+      <input id="name" placeholder="Your name">
+      <input id="phone" placeholder="Mobile number"
+        inputmode="tel">
+      <textarea id="address" class="wide"
+        placeholder="Full delivery address"></textarea>
+      <input id="landmark" placeholder="Nearby landmark">
+      <input id="pincode" placeholder="PIN code"
+        inputmode="numeric">
+    </div>
+
+    <h3>Payment Method</h3>
+
+    <div class="pay">
+      <label>
+        <input type="radio" name="payment"
+          value="UPI" checked>
+        UPI (PhonePe / Google Pay)
+      </label>
+      <label>
+        <input type="radio" name="payment"
+          value="Cash on Delivery">
+        Cash on Delivery
+      </label>
+    </div>
+
+    <p class="muted">
+      Delivery charges beyond 1 km will be confirmed
+      by the kitchen before payment.
+    </p>
+
+    <button id="payNow" class="paynow" type="button">
+      View UPI Payment Details
+    </button>
+
+    <div id="paymentHelp" hidden>
+      <h3>UPI Payment</h3>
+      <p>UPI ID: <b>8106061091@axl</b></p>
+      <p>Items amount: <b id="upiAmount">₹0</b></p>
+
+      <p class="muted">
+        Confirm the final amount with the kitchen.
+        Open your UPI app and pay manually using
+        the UPI ID above. Verify the receiver name
+        before paying.
+      </p>
+
+      <p class="muted">
+        Payment will be checked manually by the kitchen.
+      </p>
+    </div>
+
+    <button id="sendOrder" class="checkout" type="button">
+      Send Order to WhatsApp
+    </button>
+
+  </section>
+</div>
 
 <script>
 let menu = {};
@@ -102,6 +349,7 @@ const UPI_ID = '8106061091@axl';
 const WHATSAPP_NUMBER = '918106061091';
 const MINIMUM_ORDER = 199;
 
+const el = id => document.getElementById(id);
 const money = n => '₹' + n;
 
 fetch('./menu.json')
@@ -114,12 +362,12 @@ fetch('./menu.json')
   renderMenu();
 })
 .catch(() => {
-  document.getElementById('menu').textContent =
+  el('menu').textContent =
     'Menu loading failed. Please refresh.';
 });
 
 function renderMenu() {
-  document.getElementById('menu').innerHTML =
+  el('menu').innerHTML =
     Object.entries(menu).map(([category, items]) => `
       <section>
         <h2>${category}</h2>
@@ -140,65 +388,117 @@ function renderMenu() {
     `).join('');
 }
 
-document.getElementById('menu').addEventListener('click', e => {
-  const btn = e.target.closest('.add');
-  if (!btn) return;
+el('menu').addEventListener('click', event => {
+  const button = event.target.closest('.add');
+  if (!button) return;
 
-  const name = decodeURIComponent(btn.dataset.name);
-  const price = Number(btn.dataset.price);
+  const name = decodeURIComponent(button.dataset.name);
+  const price = Number(button.dataset.price);
 
   if (!cart[name]) cart[name] = {price, qty:0};
+
   cart[name].qty++;
   renderCart();
 });
 
+function getTotal() {
+  return Object.values(cart).reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+}
+
 function changeQty(name, diff) {
   if (!cart[name]) return;
+
   cart[name].qty += diff;
+
   if (cart[name].qty <= 0) delete cart[name];
+
   renderCart();
 }
 
 function renderCart() {
   const entries = Object.entries(cart);
-  const host = document.getElementById('cartitems');
+  const total = getTotal();
 
-  host.innerHTML = entries.length
+  const count = Object.values(cart).reduce(
+    (sum, item) => sum + item.qty, 0
+  );
+
+  el('cartBar').hidden = count === 0;
+
+  el('cartSummary').textContent =
+    count + ' items • ' + money(total);
+
+  el('total').textContent = money(total);
+
+  el('cartitems').innerHTML = entries.length
     ? entries.map(([name, item]) => `
-      <div style="display:flex;align-items:center;gap:9px;margin:8px 0;flex-wrap:wrap">
-        <span>${name} × ${item.qty}</span>
-        <button type="button" class="qty-btn"
-          data-name="${encodeURIComponent(name)}"
-          data-diff="-1">−</button>
-        <button type="button" class="qty-btn"
-          data-name="${encodeURIComponent(name)}"
-          data-diff="1">+</button>
+      <div class="cart-row">
+        <div>
+          <strong>${name}</strong>
+          <div class="price">
+            ${money(item.price * item.qty)}
+          </div>
+        </div>
+
+        <div class="qty">
+          <button type="button" class="qty-btn"
+            data-name="${encodeURIComponent(name)}"
+            data-diff="-1">−</button>
+
+          <b>${item.qty}</b>
+
+          <button type="button" class="qty-btn"
+            data-name="${encodeURIComponent(name)}"
+            data-diff="1">+</button>
+        </div>
       </div>
     `).join('')
-    : 'Add items from the menu.';
+    : '<p>Your cart is empty.</p>';
 
-  const total = entries.reduce((sum, [, item]) =>
-    sum + item.price * item.qty, 0);
+  el('paymentHelp').hidden = true;
 
-  document.getElementById('total').textContent = money(total);
-  document.getElementById('paymentHelp').style.display = 'none';
+  if (!count) closeCart();
 }
 
-document.getElementById('cartitems').addEventListener('click', e => {
-  const btn = e.target.closest('.qty-btn');
-  if (!btn) return;
-  changeQty(decodeURIComponent(btn.dataset.name),
-    Number(btn.dataset.diff));
+el('cartitems').addEventListener('click', event => {
+  const button = event.target.closest('.qty-btn');
+  if (!button) return;
+
+  changeQty(
+    decodeURIComponent(button.dataset.name),
+    Number(button.dataset.diff)
+  );
+});
+
+function openCart() {
+  el('overlay').hidden = false;
+  document.body.classList.add('cart-open');
+}
+
+function closeCart() {
+  el('overlay').hidden = true;
+  document.body.classList.remove('cart-open');
+}
+
+el('cartBar').addEventListener('click', openCart);
+el('closeCart').addEventListener('click', closeCart);
+
+el('overlay').addEventListener('click', event => {
+  if (event.target === el('overlay')) closeCart();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeCart();
 });
 
 function getOrderDetails() {
-  const val = id => document.getElementById(id).value.trim();
-
-  const name = val('name');
-  const phone = val('phone');
-  const address = val('address');
-  const landmark = val('landmark');
-  const pincode = val('pincode');
+  const name = el('name').value.trim();
+  const phone = el('phone').value.trim();
+  const address = el('address').value.trim();
+  const landmark = el('landmark').value.trim();
+  const pincode = el('pincode').value.trim();
   const items = Object.entries(cart);
 
   if (!items.length) {
@@ -216,56 +516,48 @@ function getOrderDetails() {
     return null;
   }
 
-  const total = items.reduce((sum, [, item]) =>
-    sum + item.price * item.qty, 0);
+  const total = getTotal();
 
   if (total < MINIMUM_ORDER) {
     alert('Minimum order is ₹199.');
     return null;
   }
 
-  const payment =
-    document.querySelector('input[name="payment"]:checked').value;
+  const payment = document.querySelector(
+    'input[name="payment"]:checked'
+  ).value;
 
-  return {name, phone, address, landmark, pincode,
-    items, total, payment};
+  return {
+    name, phone, address, landmark,
+    pincode, items, total, payment
+  };
 }
 
-function payNow() {
+el('payNow').addEventListener('click', () => {
   const order = getOrderDetails();
   if (!order || order.payment !== 'UPI') return;
 
-  document.getElementById('upiAmount').textContent =
+  el('upiAmount').textContent =
     money(order.total.toFixed(2));
 
-  const help = document.getElementById('paymentHelp');
-  help.style.display = 'block';
+  el('paymentHelp').hidden = false;
 
-  help.scrollIntoView({behavior:'smooth', block:'center'});
-}
+  el('paymentHelp').scrollIntoView({
+    behavior:'smooth',
+    block:'nearest'
+  });
+});
 
-function openUPIApp() {
-  const order = getOrderDetails();
-  if (!order || order.payment !== 'UPI') return;
-
-  alert(
-    'Open PhonePe or Google Pay manually.\n\n' +
-    'Pay to UPI ID: ' + UPI_ID + '\n' +
-    'Amount: ₹' + order.total.toFixed(2) + '\n\n' +
-    'Verify the receiver name before paying.'
-  );
-}
-
-function placeOrder() {
+el('sendOrder').addEventListener('click', () => {
   const order = getOrderDetails();
   if (!order) return;
 
-  const orderLines = order.items.map(([name, item]) =>
+  const lines = order.items.map(([name, item]) =>
     `${name} x ${item.qty} = ₹${item.price * item.qty}`
   );
 
   const status = order.payment === 'UPI'
-    ? 'UPI - Payment confirmation pending from kitchen'
+    ? 'UPI selected - payment verification pending'
     : 'Cash on Delivery';
 
   const message = [
@@ -277,49 +569,35 @@ function placeOrder() {
     `Landmark: ${order.landmark || 'Not provided'}`,
     `PIN: ${order.pincode || 'Not provided'}`,
     '',
-    ...orderLines,
+    ...lines,
     '',
     `Items total: ₹${order.total}`,
-    `Payment method: ${order.payment}`,
-    `Payment status: ${status}`,
+    `Payment: ${order.payment}`,
+    `Status: ${status}`,
     'Delivery charges: Confirm with kitchen'
   ].join('\n');
 
   window.location.href =
     'https://wa.me/' + WHATSAPP_NUMBER +
     '?text=' + encodeURIComponent(message);
-}
-
-function updatePaymentButtons() {
-  const selected =
-    document.querySelector('input[name="payment"]:checked');
-
-  const isUPI = selected && selected.value === 'UPI';
-
-  const payButton = document.getElementById('payNow');
-  payButton.style.display = isUPI ? 'block' : 'none';
-  payButton.textContent = 'View UPI Payment Details';
-
-  document.getElementById('sendOrder').textContent =
-    isUPI ? 'Send Order to WhatsApp' :
-    'Send COD Order to WhatsApp';
-
-  document.getElementById('paymentHelp').style.display = 'none';
-
-  const helpButton =
-    document.querySelector('#paymentHelp button');
-
-  if (helpButton) helpButton.textContent = 'Show Payment Instructions';
-}
-
-document.querySelectorAll('input[name="payment"]').forEach(radio => {
-  radio.addEventListener('change', updatePaymentButtons);
 });
 
-updatePaymentButtons();
+document.querySelectorAll('input[name="payment"]')
+.forEach(radio => {
+  radio.addEventListener('change', () => {
+    const isUPI = document.querySelector(
+      'input[name="payment"]:checked'
+    ).value === 'UPI';
+
+    el('payNow').style.display =
+      isUPI ? 'block' : 'none';
+
+    el('paymentHelp').hidden = true;
+  });
+});
+
 renderCart();
 </script>
-
 
 </body>
 </html>
