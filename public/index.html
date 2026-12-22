@@ -93,6 +93,7 @@ main{padding:12px}
 </section>
 </main>
 
+
 <script>
 let menu = {};
 let cart = {};
@@ -105,58 +106,55 @@ const money = n => '₹' + n;
 
 fetch('./menu.json')
 .then(response => {
-  if (!response.ok) throw new Error('Menu could not load');
+  if (!response.ok) throw new Error('Menu loading failed');
   return response.json();
 })
 .then(data => {
   menu = data;
   renderMenu();
 })
-.catch(error => {
+.catch(() => {
   document.getElementById('menu').textContent =
-    'Menu loading failed. Please refresh the page.';
-  console.error(error);
+    'Menu loading failed. Please refresh.';
 });
 
 function renderMenu() {
-  const host = document.getElementById('menu');
-
-  host.innerHTML = Object.entries(menu).map(([category, items]) => `
-    <section>
-      <h2>${category}</h2>
-      <div class="grid">
-        ${items.map(([name, price]) => `
-          <div class="item">
-            <div>
-              <strong>${name}</strong>
-              <div class="price">${money(price)}</div>
+  document.getElementById('menu').innerHTML =
+    Object.entries(menu).map(([category, items]) => `
+      <section>
+        <h2>${category}</h2>
+        <div class="grid">
+          ${items.map(([name, price]) => `
+            <div class="item">
+              <div>
+                <strong>${name}</strong>
+                <div class="price">${money(price)}</div>
+              </div>
+              <button class="add" type="button"
+                data-name="${encodeURIComponent(name)}"
+                data-price="${price}">Add +</button>
             </div>
-            <button class="add" type="button"
-              data-name="${encodeURIComponent(name)}"
-              data-price="${price}">Add +</button>
-          </div>
-        `).join('')}
-      </div>
-    </section>
-  `).join('');
+          `).join('')}
+        </div>
+      </section>
+    `).join('');
 }
 
-document.getElementById('menu').addEventListener('click', function(event) {
-  const button = event.target.closest('.add');
-  if (!button) return;
+document.getElementById('menu').addEventListener('click', e => {
+  const btn = e.target.closest('.add');
+  if (!btn) return;
 
-  addItem(decodeURIComponent(button.dataset.name), Number(button.dataset.price));
-});
+  const name = decodeURIComponent(btn.dataset.name);
+  const price = Number(btn.dataset.price);
 
-function addItem(name, price) {
   if (!cart[name]) cart[name] = {price, qty:0};
   cart[name].qty++;
   renderCart();
-}
+});
 
-function changeQty(name, difference) {
+function changeQty(name, diff) {
   if (!cart[name]) return;
-  cart[name].qty += difference;
+  cart[name].qty += diff;
   if (cart[name].qty <= 0) delete cart[name];
   renderCart();
 }
@@ -165,56 +163,56 @@ function renderCart() {
   const entries = Object.entries(cart);
   const host = document.getElementById('cartitems');
 
-  if (!entries.length) {
-    host.textContent = 'Add items from the menu.';
-  } else {
-    host.innerHTML = entries.map(([name, item]) => `
+  host.innerHTML = entries.length
+    ? entries.map(([name, item]) => `
       <div style="display:flex;align-items:center;gap:9px;margin:8px 0;flex-wrap:wrap">
         <span>${name} × ${item.qty}</span>
         <button type="button" class="qty-btn"
-          data-name="${encodeURIComponent(name)}" data-diff="-1">−</button>
+          data-name="${encodeURIComponent(name)}"
+          data-diff="-1">−</button>
         <button type="button" class="qty-btn"
-          data-name="${encodeURIComponent(name)}" data-diff="1">+</button>
+          data-name="${encodeURIComponent(name)}"
+          data-diff="1">+</button>
       </div>
-    `).join('');
-  }
+    `).join('')
+    : 'Add items from the menu.';
 
   const total = entries.reduce((sum, [, item]) =>
     sum + item.price * item.qty, 0);
 
   document.getElementById('total').textContent = money(total);
+  document.getElementById('paymentHelp').style.display = 'none';
 }
 
-document.getElementById('cartitems').addEventListener('click', function(event) {
-  const button = event.target.closest('.qty-btn');
-  if (!button) return;
-
-  changeQty(
-    decodeURIComponent(button.dataset.name),
-    Number(button.dataset.diff)
-  );
+document.getElementById('cartitems').addEventListener('click', e => {
+  const btn = e.target.closest('.qty-btn');
+  if (!btn) return;
+  changeQty(decodeURIComponent(btn.dataset.name),
+    Number(btn.dataset.diff));
 });
 
 function getOrderDetails() {
-  const name = document.getElementById('name').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  const address = document.getElementById('address').value.trim();
-  const landmark = document.getElementById('landmark').value.trim();
-  const pincode = document.getElementById('pincode').value.trim();
+  const val = id => document.getElementById(id).value.trim();
+
+  const name = val('name');
+  const phone = val('phone');
+  const address = val('address');
+  const landmark = val('landmark');
+  const pincode = val('pincode');
   const items = Object.entries(cart);
 
   if (!items.length) {
-    alert('Please add at least one item.');
+    alert('Please add items first.');
     return null;
   }
 
   if (!name || !phone || !address) {
-    alert('Please enter your name, mobile number and delivery address.');
+    alert('Please enter name, mobile and address.');
     return null;
   }
 
   if (!/^[6-9]\d{9}$/.test(phone)) {
-    alert('Please enter a valid 10-digit mobile number.');
+    alert('Enter a valid 10-digit mobile number.');
     return null;
   }
 
@@ -222,81 +220,69 @@ function getOrderDetails() {
     sum + item.price * item.qty, 0);
 
   if (total < MINIMUM_ORDER) {
-    alert('Minimum order value is ₹199. Please add more items.');
+    alert('Minimum order is ₹199.');
     return null;
   }
 
-  const paymentInput = document.querySelector('input[name="payment"]:checked');
-  if (!paymentInput) {
-    alert('Please select a payment method.');
-    return null;
-  }
+  const payment =
+    document.querySelector('input[name="payment"]:checked').value;
 
-  return {name, phone, address, landmark, pincode, items, total, payment:paymentInput.value};
+  return {name, phone, address, landmark, pincode,
+    items, total, payment};
 }
 
 function payNow() {
   const order = getOrderDetails();
-  if (!order) return;
-
-  if (order.payment !== 'UPI') {
-    alert('Please select UPI as your payment method.');
-    return;
-  }
+  if (!order || order.payment !== 'UPI') return;
 
   document.getElementById('upiAmount').textContent =
     money(order.total.toFixed(2));
 
-  document.getElementById('paymentHelp').style.display = 'block';
-  document.getElementById('paymentHelp').scrollIntoView({
-    behavior:'smooth',
-    block:'center'
-  });
+  const help = document.getElementById('paymentHelp');
+  help.style.display = 'block';
+
+  help.scrollIntoView({behavior:'smooth', block:'center'});
 }
 
 function openUPIApp() {
   const order = getOrderDetails();
-  if (!order) return;
+  if (!order || order.payment !== 'UPI') return;
 
-  if (order.payment !== 'UPI') {
-    alert('Please select UPI as your payment method.');
-    return;
-  }
-
-  const upiURL =
-    'upi://pay?pa=' + encodeURIComponent(UPI_ID) +
-    '&pn=' + encodeURIComponent('Arabian Bites') +
-    '&am=' + order.total.toFixed(2) +
-    '&cu=INR' +
-    '&tn=' + encodeURIComponent('Arabian Bites Order');
-
-  window.location.href = upiURL;
+  alert(
+    'Open PhonePe or Google Pay manually.\n\n' +
+    'Pay to UPI ID: ' + UPI_ID + '\n' +
+    'Amount: ₹' + order.total.toFixed(2) + '\n\n' +
+    'Verify the receiver name before paying.'
+  );
 }
 
 function placeOrder() {
   const order = getOrderDetails();
   if (!order) return;
 
-  const orderLines = order.items.map(([itemName, item]) =>
-    `${itemName} x ${item.qty} = ₹${item.price * item.qty}`
+  const orderLines = order.items.map(([name, item]) =>
+    `${name} x ${item.qty} = ₹${item.price * item.qty}`
   );
 
-  const paymentStatus = order.payment === 'UPI'
-    ? 'UPI selected - payment must be verified by kitchen before confirmation.'
+  const status = order.payment === 'UPI'
+    ? 'UPI - Payment confirmation pending from kitchen'
     : 'Cash on Delivery';
 
   const message = [
     'ARABIAN BITES - NEW ORDER',
+    '',
     `Name: ${order.name}`,
     `Mobile: ${order.phone}`,
     `Address: ${order.address}`,
     `Landmark: ${order.landmark || 'Not provided'}`,
-    `PIN Code: ${order.pincode || 'Not provided'}`,
+    `PIN: ${order.pincode || 'Not provided'}`,
+    '',
     ...orderLines,
+    '',
     `Items total: ₹${order.total}`,
     `Payment method: ${order.payment}`,
-    `Payment status: ${paymentStatus}`,
-    'Delivery: Confirm with kitchen'
+    `Payment status: ${status}`,
+    'Delivery charges: Confirm with kitchen'
   ].join('\n');
 
   window.location.href =
@@ -305,18 +291,25 @@ function placeOrder() {
 }
 
 function updatePaymentButtons() {
-  const selected = document.querySelector('input[name="payment"]:checked');
+  const selected =
+    document.querySelector('input[name="payment"]:checked');
+
   const isUPI = selected && selected.value === 'UPI';
 
-  document.getElementById('payNow').style.display =
-    isUPI ? 'block' : 'none';
+  const payButton = document.getElementById('payNow');
+  payButton.style.display = isUPI ? 'block' : 'none';
+  payButton.textContent = 'View UPI Payment Details';
 
   document.getElementById('sendOrder').textContent =
-    isUPI ? 'I Have Paid – Send Order to WhatsApp' : 'Send Order to WhatsApp';
+    isUPI ? 'Send Order to WhatsApp' :
+    'Send COD Order to WhatsApp';
 
-  if (!isUPI) {
-    document.getElementById('paymentHelp').style.display = 'none';
-  }
+  document.getElementById('paymentHelp').style.display = 'none';
+
+  const helpButton =
+    document.querySelector('#paymentHelp button');
+
+  if (helpButton) helpButton.textContent = 'Show Payment Instructions';
 }
 
 document.querySelectorAll('input[name="payment"]').forEach(radio => {
@@ -326,6 +319,7 @@ document.querySelectorAll('input[name="payment"]').forEach(radio => {
 updatePaymentButtons();
 renderCart();
 </script>
+
 
 </body>
 </html>
