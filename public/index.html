@@ -43,14 +43,12 @@ main{padding:12px}
 </head>
 
 <body>
-
 <header>
 <div class="logo">ARABIAN BITES</div>
 <div class="tag">Freshly prepared • Big flavour • Direct ordering</div>
 </header>
 
 <main>
-
 <div class="notice">
 <b>Home delivery available</b><br>
 <span class="muted">Free delivery within 1 km of our Ramanthapur kitchen. Delivery outside 1 km will be confirmed before order acceptance.</span>
@@ -79,12 +77,20 @@ main{padding:12px}
 <label><input type="radio" name="payment" value="Cash on Delivery"> Cash on Delivery</label>
 </div>
 
-<p class="muted">UPI ID: 8106061091@axl. After payment, please send your order on WhatsApp. Payment will be confirmed manually by the kitchen. Delivery fee beyond 1 km will be confirmed by the kitchen.</p>
+<p class="muted">UPI ID: 8106061091@axl. Payment must be verified manually by the kitchen. Delivery fee beyond 1 km will be confirmed by the kitchen.</p>
 
 <button id="payNow" class="paynow" type="button" onclick="payNow()">Pay Now with UPI</button>
-<button id="sendOrder" class="checkout" type="button" onclick="placeOrder()">Send Order to WhatsApp</button>
-</section>
+<button id="sendOrder" class="checkout" type="button" onclick="placeOrder()">I Have Paid – Send Order to WhatsApp</button>
 
+<div id="paymentHelp" style="display:none;background:#fff7e8;border:1px solid #edc99e;border-radius:12px;padding:16px;margin-top:12px">
+<h3 style="margin-top:0">Complete Your UPI Payment</h3>
+<p>UPI ID: <b>8106061091@axl</b></p>
+<p>Amount: <b id="upiAmount">₹0</b></p>
+<p class="muted">Open PhonePe, Google Pay or Paytm. Choose Pay to UPI ID and enter the UPI ID and amount shown above.</p>
+<button type="button" class="paynow" onclick="openUPIApp()">Try Open UPI App</button>
+<p class="muted">After payment, return here and send your order on WhatsApp. Payment must be verified by the kitchen.</p>
+</div>
+</section>
 </main>
 
 <script>
@@ -98,19 +104,19 @@ const MINIMUM_ORDER = 199;
 const money = n => '₹' + n;
 
 fetch('./menu.json')
-  .then(response => {
-    if (!response.ok) throw new Error('Menu could not load');
-    return response.json();
-  })
-  .then(data => {
-    menu = data;
-    renderMenu();
-  })
-  .catch(error => {
-    document.getElementById('menu').textContent =
-      'Menu loading failed. Please refresh the page.';
-    console.error(error);
-  });
+.then(response => {
+  if (!response.ok) throw new Error('Menu could not load');
+  return response.json();
+})
+.then(data => {
+  menu = data;
+  renderMenu();
+})
+.catch(error => {
+  document.getElementById('menu').textContent =
+    'Menu loading failed. Please refresh the page.';
+  console.error(error);
+});
 
 function renderMenu() {
   const host = document.getElementById('menu');
@@ -139,26 +145,19 @@ document.getElementById('menu').addEventListener('click', function(event) {
   const button = event.target.closest('.add');
   if (!button) return;
 
-  const name = decodeURIComponent(button.dataset.name);
-  const price = Number(button.dataset.price);
-  addItem(name, price);
+  addItem(decodeURIComponent(button.dataset.name), Number(button.dataset.price));
 });
 
 function addItem(name, price) {
-  if (!cart[name]) cart[name] = { price: price, qty: 0 };
+  if (!cart[name]) cart[name] = {price, qty:0};
   cart[name].qty++;
   renderCart();
 }
 
 function changeQty(name, difference) {
   if (!cart[name]) return;
-
   cart[name].qty += difference;
-
-  if (cart[name].qty <= 0) {
-    delete cart[name];
-  }
-
+  if (cart[name].qty <= 0) delete cart[name];
   renderCart();
 }
 
@@ -180,9 +179,8 @@ function renderCart() {
     `).join('');
   }
 
-  const total = entries.reduce(
-    (sum, [name, item]) => sum + item.price * item.qty, 0
-  );
+  const total = entries.reduce((sum, [, item]) =>
+    sum + item.price * item.qty, 0);
 
   document.getElementById('total').textContent = money(total);
 }
@@ -191,10 +189,10 @@ document.getElementById('cartitems').addEventListener('click', function(event) {
   const button = event.target.closest('.qty-btn');
   if (!button) return;
 
-  const name = decodeURIComponent(button.dataset.name);
-  const difference = Number(button.dataset.diff);
-
-  changeQty(name, difference);
+  changeQty(
+    decodeURIComponent(button.dataset.name),
+    Number(button.dataset.diff)
+  );
 });
 
 function getOrderDetails() {
@@ -203,7 +201,6 @@ function getOrderDetails() {
   const address = document.getElementById('address').value.trim();
   const landmark = document.getElementById('landmark').value.trim();
   const pincode = document.getElementById('pincode').value.trim();
-
   const items = Object.entries(cart);
 
   if (!items.length) {
@@ -221,37 +218,43 @@ function getOrderDetails() {
     return null;
   }
 
-  const total = items.reduce(
-    (sum, [itemName, item]) => sum + item.price * item.qty, 0
-  );
+  const total = items.reduce((sum, [, item]) =>
+    sum + item.price * item.qty, 0);
 
   if (total < MINIMUM_ORDER) {
     alert('Minimum order value is ₹199. Please add more items.');
     return null;
   }
 
-  const paymentInput = document.querySelector(
-    'input[name="payment"]:checked'
-  );
-
+  const paymentInput = document.querySelector('input[name="payment"]:checked');
   if (!paymentInput) {
     alert('Please select a payment method.');
     return null;
   }
 
-  return {
-    name,
-    phone,
-    address,
-    landmark,
-    pincode,
-    items,
-    total,
-    payment: paymentInput.value
-  };
+  return {name, phone, address, landmark, pincode, items, total, payment:paymentInput.value};
 }
 
 function payNow() {
+  const order = getOrderDetails();
+  if (!order) return;
+
+  if (order.payment !== 'UPI') {
+    alert('Please select UPI as your payment method.');
+    return;
+  }
+
+  document.getElementById('upiAmount').textContent =
+    money(order.total.toFixed(2));
+
+  document.getElementById('paymentHelp').style.display = 'block';
+  document.getElementById('paymentHelp').scrollIntoView({
+    behavior:'smooth',
+    block:'center'
+  });
+}
+
+function openUPIApp() {
   const order = getOrderDetails();
   if (!order) return;
 
@@ -274,13 +277,12 @@ function placeOrder() {
   const order = getOrderDetails();
   if (!order) return;
 
-  const orderLines = order.items.map(
-    ([itemName, item]) =>
-      `${itemName} x ${item.qty} = ₹${item.price * item.qty}`
+  const orderLines = order.items.map(([itemName, item]) =>
+    `${itemName} x ${item.qty} = ₹${item.price * item.qty}`
   );
 
   const paymentStatus = order.payment === 'UPI'
-    ? 'UPI selected. Customer says payment completed - kitchen must verify transaction.'
+    ? 'UPI selected - payment must be verified by kitchen before confirmation.'
     : 'Cash on Delivery';
 
   const message = [
@@ -297,18 +299,13 @@ function placeOrder() {
     'Delivery: Confirm with kitchen'
   ].join('\n');
 
-  const whatsappURL =
+  window.location.href =
     'https://wa.me/' + WHATSAPP_NUMBER +
     '?text=' + encodeURIComponent(message);
-
-  window.location.href = whatsappURL;
 }
 
 function updatePaymentButtons() {
-  const selected = document.querySelector(
-    'input[name="payment"]:checked'
-  );
-
+  const selected = document.querySelector('input[name="payment"]:checked');
   const isUPI = selected && selected.value === 'UPI';
 
   document.getElementById('payNow').style.display =
@@ -316,6 +313,10 @@ function updatePaymentButtons() {
 
   document.getElementById('sendOrder').textContent =
     isUPI ? 'I Have Paid – Send Order to WhatsApp' : 'Send Order to WhatsApp';
+
+  if (!isUPI) {
+    document.getElementById('paymentHelp').style.display = 'none';
+  }
 }
 
 document.querySelectorAll('input[name="payment"]').forEach(radio => {
